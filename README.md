@@ -16,7 +16,7 @@ The same clothes, light and weight in both rows. The game is above, the mod belo
 - **Weight shows too:** all four weights look different at each strength level, and a heavy character stays strong.
 - The body is the same on the street, in the wardrobe and in cutscenes.
 
-It only changes looks. Strength, health, training and your save stay as they are. Turn it off and the game's own bodies are back at once.
+It only changes looks. Strength, health, training and your save stay as they are. Turn it off, for one of them or for both, and the game's own body is back at once.
 
 ## Do not combine it with other body mods
 
@@ -26,18 +26,18 @@ Use only one mod that changes the bodies of Jason and Lucia. Modmee Character Ed
 
 - GTA VI **1.0.2.1**
 - One of these mod loaders:
-  - [VISE](https://github.com/letilav0/VISE) 1.1.0
+  - [VISE](https://github.com/letilav0/VISE) 1.1.0 or 1.2.2
   - [Kerosene](https://github.com/ACDevkit/Kerosene) 0.15.0
 
-Tested on LarpMoreBetter 0.8.1 only, and this is the first version: save your game before you try it. On another version of the game, the VISE version stays off.
+Tested on LarpMoreBetter 0.8.1 and, with VISE, on Tequila 1.1.0 (Native). Save your game before you try it. On another version of the game, the VISE version stays off.
 
 ## Installation
 
 Install only one of the two versions.
 
-**VISE:** extract `PhysiqueLevels-VISE-1.0.0.zip` into the folder that holds VISE's `plugins` folder, so that you get `plugins/PhysiqueLevels.asi`. In LarpMoreBetter 0.8 that is the `bin` folder.
+**VISE:** extract `PhysiqueLevels-VISE-1.1.0.zip` into the folder that holds VISE's `plugins` folder, so that you get `plugins/PhysiqueLevels.asi`. In LarpMoreBetter 0.8 that is the `bin` folder.
 
-**Kerosene:** extract `PhysiqueLevels.asi` from `PhysiqueLevels-Kerosene-1.0.0.zip` into your `mods` folder, next to `Kerosene.asi`.
+**Kerosene:** extract `PhysiqueLevels.asi` from `PhysiqueLevels-Kerosene-1.1.0.zip` into your `mods` folder, next to `Kerosene.asi`.
 
 To uninstall, close the game and delete `PhysiqueLevels.asi`. With VISE, also delete the folder `plugins/PhysiqueLevels` if there is one.
 
@@ -45,7 +45,7 @@ To uninstall, close the game and delete `PhysiqueLevels.asi`. With VISE, also de
 
 There is nothing to set up: the mod is on once installed and follows your training by itself.
 
-To turn it off or on, use **Clearer Levels** in the VISE menu under **Extensions > Physique Levels**, or in the Kerosene menu under **Addons > Physique Levels**.
+Jason and Lucia each have their own switch, so you can use it for only one of them: **Clearer Levels: Jason** and **Clearer Levels: Lucia**, in the VISE menu under **Extensions > Physique Levels**, or in the Kerosene menu under **Addons > Physique Levels**. Your choice is kept.
 
 ## Good to know
 

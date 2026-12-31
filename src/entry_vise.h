@@ -13,18 +13,23 @@ struct MenuExt {
     void* set_toggle;
 };
 vise_handle_t tick_handle = {};
-std::atomic<bool> want{true};
+std::atomic<bool> want[2] = {{true}, {true}};
 std::string folder_path;
-uint64_t page = 0, item = 0;
+uint64_t page = 0, item[2] = {};
 DWORD game_thread = 0;
 bool ready = false, stopped = false;
 double waited = 0;
-void save_switch() {  // an empty file named "off", there only while the mod is off
-    if (want) { remove((folder_path + "off").c_str()); return; }
-    CreateDirectoryA(folder_path.c_str(), nullptr);
-    if (FILE* f = fopen((folder_path + "off").c_str(), "w")) fclose(f);
+std::string off_file(int who) { return folder_path + "off-" + NAME[who]; }
+bool there(const std::string& file) { FILE* f = fopen(file.c_str(), "r"); return f && !fclose(f); }
+void save_switches() {  // an empty file for each of them, there only while the switch is off
+    for (int w = 0; w < 2; ++w) {
+        if (enabled[w]) { remove(off_file(w).c_str()); continue; }
+        CreateDirectoryA(folder_path.c_str(), nullptr);
+        if (FILE* f = fopen(off_file(w).c_str(), "w")) fclose(f);
+    }
+    remove((folder_path + "off").c_str());  // 1.0.0 had one for both
 }
-void VISE_CALL on_menu(void*, int32_t on) { want = on != 0; }  // on the menu's thread: the tick does the rest
+void VISE_CALL on_menu(void* user, int32_t on) { want[*static_cast<int*>(user)] = on != 0; }  // on the menu's thread: the tick does the rest
 const MenuExt* menu() {
     const HMODULE m = GetModuleHandleW(L"vise-menu.asi");
     const auto get = m ? reinterpret_cast<const MenuExt*(VISE_CALL*)()>(reinterpret_cast<void*>(GetProcAddress(m, "vise_menu_get_ext_v1"))) : nullptr;
@@ -34,7 +39,8 @@ const MenuExt* menu() {
 void menu_add() {
     const MenuExt* e = page ? nullptr : menu();
     if (!e || e->submenu("physique_levels", "Physique Levels", "Each strength level of Jason and Lucia shows more in the body. Looks only.", &page) != VISE_OK) return;
-    e->toggle("physique_levels", "Clearer Levels", "Off: the game's own bodies. Don't use it with other mods that change bodies.", want, on_menu, nullptr, &item);
+    for (int w = 0; w < 2; ++w)
+        e->toggle("physique_levels", (std::string("Clearer Levels: ") + NAME[w]).c_str(), "Off: the game's own body. Don't use it with other mods that change bodies.", want[w], on_menu, &WHO[w], &item[w]);
 }
 void VISE_CALL vise_tick(void*, double dt) {
     game_thread = GetCurrentThreadId();
@@ -47,7 +53,7 @@ void VISE_CALL vise_tick(void*, double dt) {
         ready = true, waited = 0, log("ready");
     }
     if (waited > 2) waited = 0, menu_add();
-    if (want != enabled) on_enabled(nullptr, want), save_switch();
+    for (int w = 0; w < 2; ++w) if (const bool on = want[w]; on != enabled[w]) on_enabled(&WHO[w], on), save_switches();
     static std::string shown;
     on_tick(nullptr, dt);
     if (shown != status) shown = status, log(status);
@@ -64,7 +70,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* h, vise_plugin_info_v1* info) {
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, reinterpret_cast<const char*>(&tick_handle), &self);
     GetModuleFileNameA(self, path, MAX_PATH);
     folder_path = path, folder_path = folder_path.substr(0, folder_path.find_last_of("\\/")) + "\\PhysiqueLevels\\";
-    if (FILE* f = fopen((folder_path + "off").c_str(), "r")) fclose(f), want = enabled = false;
+    for (int w = 0; w < 2; ++w) if (there(folder_path + "off") || there(off_file(w))) want[w] = enabled[w] = false;
     for (int i = 0; i < PARTS; ++i) {
         const auto c = host::part_named(PART[i]);
         if (!c) return VISE_ERR_INVALID_ARG;
@@ -76,6 +82,6 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* h) {
     if (!host::vise) return;
     if (h && h->unregister_tick) h->unregister_tick(h->ctx, tick_handle);
     if (GetCurrentThreadId() == game_thread) for (Body& b : bodies) give_back(b);  // natives only work there
-    if (const MenuExt* e = page ? menu() : nullptr) e->item_off(item), e->submenu_off(page);
+    if (const MenuExt* e = page ? menu() : nullptr) e->item_off(item[0]), e->item_off(item[1]), e->submenu_off(page);
     host::vise = nullptr;
 }

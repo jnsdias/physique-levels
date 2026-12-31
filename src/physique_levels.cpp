@@ -21,7 +21,7 @@
 #include "game.h"
 #endif
 
-#define MOD_VERSION "1.0.0"
+#define MOD_VERSION "1.1.0"
 
 namespace {
 constexpr uint64_t PLAYER_PED_ID = 0x6471F11FF69D8A77, GET_ENTITY_MODEL = 0x6DEF2C9A2589560C;
@@ -35,7 +35,7 @@ const host::Api* const api = &host::vise_api;
 const KeroseneApiV1* api = nullptr;
 #endif
 float low[PARTS], high[PARTS];
-bool enabled = true;
+bool enabled[2] = {true, true};  // a switch for each of them
 uint64_t model[2] = {};
 char status[160] = "Waiting for Jason or Lucia";
 
@@ -235,7 +235,7 @@ void find(std::vector<Body>& now) {
     for (const Handle& p : peds) {
         const uint64_t m = model_of(p);
         const int who = !m ? -1 : m == model[0] ? 0 : m == model[1] ? 1 : -1;
-        bool known = who < 0 || now.size() >= 12;
+        bool known = who < 0 || !enabled[who] || now.size() >= 12;
         for (const Body& b : now) known = known || b.ped == p;
         if (!known) now.push_back({p, who, -1, -1, 0, 0, false});
     }
@@ -317,7 +317,7 @@ void on_tick(void*, double dt) {
 #endif
     static double wait = 0;
     static size_t turn = 0;
-    if (!enabled) return;
+    if (!enabled[0] && !enabled[1]) return;
     // New clothes bring the game's body back: ours follows in the same frame. Not for ever against something that keeps moving it.
     for (Body& b : bodies) {
         b.calm += dt, b.still += dt;
@@ -338,16 +338,22 @@ void on_tick(void*, double dt) {
     if (!b.unknown) levels[b.who] = b.level;
     if (turn < bodies.size()) return;
     char one[2][24];
-    for (int w = 0; w < 2; ++w) levels[w] < 0 ? snprintf(one[w], sizeof one[w], "-") : snprintf(one[w], sizeof one[w], "level %d", levels[w] + 1);
+    for (int w = 0; w < 2; ++w) levels[w] < 0 ? snprintf(one[w], sizeof one[w], enabled[w] ? "-" : "off") : snprintf(one[w], sizeof one[w], "level %d", levels[w] + 1);
     snprintf(status, sizeof status, "Jason %s, Lucia %s", one[0], one[1]);
 }
-void on_enabled(void*, int32_t on) {
-    enabled = on != 0;
-    if (enabled) return;
-    for (Body& b : bodies) give_back(b);
-    bodies.clear();
-    snprintf(status, sizeof status, "Off: the game's bodies");
-    log("off, the game's bodies are back");
+int WHO[2] = {0, 1};  // the switches' user data
+void on_enabled(void* user, int32_t on) {
+    const int who = *static_cast<int*>(user);
+    if (enabled[who] == (on != 0)) return;
+    enabled[who] = on != 0;
+    char text[64];
+    snprintf(text, sizeof text, on ? "%s: on" : "%s: off, the game's body is back", NAME[who]);
+    log(text);
+    if (on) return;
+    std::vector<Body> others;
+    for (Body& b : bodies) if (b.who == who) give_back(b); else others.push_back(b);
+    bodies = others;
+    if (!enabled[0] && !enabled[1]) snprintf(status, sizeof status, "Off: the game's bodies");
 }
 }  // namespace
 
@@ -381,7 +387,10 @@ extern "C" KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const Keros
     std::string why;
     if (!host::find_code(code, why) || !host::locate_peds(code, why)) log(("Kerosene's list of peds is used: " + why).c_str());
     const KeroMenu page = a->menu_create(c, "Physique Levels");
-    a->add_toggle(c, page, "Clearer Levels", "Each strength level shows more in the body. Looks only. Off: the game's own bodies.", 1, on_enabled, nullptr);
+    for (int w = 0; w < 2; ++w) {
+        const std::string label = std::string("Clearer Levels: ") + NAME[w], about = std::string("Each strength level of ") + NAME[w] + " shows more in the body. Looks only. Off: the game's own body.";
+        a->item_set_saved(c, a->add_toggle(c, page, label.c_str(), about.c_str(), 1, on_enabled, &WHO[w]), 1);
+    }
     a->add_info(c, page, "Now", "The level each body shows.", on_status, nullptr);
     a->register_tick(c, on_tick, nullptr);
     return KEROSENE_OK;

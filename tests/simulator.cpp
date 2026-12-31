@@ -65,6 +65,15 @@ int main(int argc, char** argv) {
     vise_plugin_info_v1 info = {};
     dress(0, 6), dress(1, 6);
     const auto game = world;
+    {   // the one switch of 1.0.0, left off, turns both off
+        char me[MAX_PATH]; GetModuleFileNameA(nullptr, me, MAX_PATH);
+        const std::string mine = std::string(me).substr(0, std::string(me).find_last_of("\\/")) + "\\PhysiqueLevels\\";
+        CreateDirectoryA(mine.c_str(), nullptr); for (const char* f : {"off-Jason", "off-Lucia"}) remove((mine + f).c_str());
+        if (FILE* f = fopen((mine + "off").c_str(), "w")) fclose(f);
+        ok(vise_plugin_init(&h, &info) == VISE_OK && !enabled[0] && !enabled[1], "1.0.0 was off: both are off");
+        want[0] = true, run(6), ok(!there(mine + "off") && there(mine + "off-Lucia") && enabled[0] && !enabled[1], "and its file gives way to the new ones");
+        want[1] = true, run(1), vise_plugin_shutdown(&h), world = game, bodies.clear(), waited = 0, ready = false, page = 0, model[0] = model[1] = 0;
+    }
     ok(vise_plugin_init(&h, &info) == VISE_OK, "starts");
     run(4); ok(world == game, "touches nothing in the first seconds");
     run(5); ok(off_scale(0, 3) == 0, "Jason 3 is the closed scale"); ok(off_scale(1, 3) == 0, "Lucia 3 is the closed scale");
@@ -118,10 +127,26 @@ int main(int argc, char** argv) {
         printf("   %d writes in 1200 frames against something that never gives up\n", writes - before), ok(!warned, "the game's own values are no other mod");
         run(5); ok(world[JASON] == shaped, "and shaped again after it");
     }
-    want = false; run(1); auto plain = world; dress(0, 6), dress(1, 6); for (auto& p : plain) for (auto& c : p.second) if (world[p.first][c.first] != c.second) printf("   %llu %08X is %.4f, game %.4f\n", (unsigned long long)p.first[0], c.first, c.second, world[p.first][c.first]);
+    {   // one switch for each of them
+        const host::Key twin = {32, 5};
+        dress(0, 6), dress(1, 6), weight_now[0] = weight_now[1] = 40, muscle[0] = muscle[1] = 80;
+        const auto bare = world;
+        run(4);
+        const auto both = world;
+        world[twin] = bare.at(LUCIA), run(2), ok(world[twin] == both.at(LUCIA), "Lucia's double is shaped while she is on");
+        want[1] = false, vise_tick(nullptr, 1 / 60.0);
+        ok(world[LUCIA] == bare.at(LUCIA) && world[twin] == bare.at(LUCIA), "Lucia off: hers and her double's are the game's, at once"); ok(world[JASON] == both.at(JASON), "Jason stays shaped");
+        run(5), dress(1, 6), run(2), ok(world[LUCIA] == bare.at(LUCIA), "Lucia off: left alone in new clothes"); ok(!strcmp(status, "Jason level 3, Lucia off"), "the menu says so");
+        ok(there(off_file(1)) && !there(off_file(0)), "only her switch is saved as off");
+        dress(0, 6), run(1), ok(world[JASON] == both.at(JASON), "Jason still follows new clothes");
+        want[1] = true, want[0] = false, run(3), ok(world[LUCIA] == both.at(LUCIA) && world[JASON] == bare.at(JASON), "the other way round");
+        ok(there(off_file(0)) && !there(off_file(1)), "and saved");
+        want[0] = true, run(3), world.erase(twin), run(1), ok(world == both, "both on again"); ok(!there(off_file(0)) && !there(off_file(1)), "nothing saved as off");
+    }
+    want[0] = want[1] = false; run(1); auto plain = world; dress(0, 6), dress(1, 6); for (auto& p : plain) for (auto& c : p.second) if (world[p.first][c.first] != c.second) printf("   %llu %08X is %.4f, game %.4f\n", (unsigned long long)p.first[0], c.first, c.second, world[p.first][c.first]);
     ok(plain == world, "off: the game's values are back, exactly");
     writes = 0; run(5); ok(writes == 0, "off: writes nothing");
-    want = true; run(3); ok(world != plain, "on again");
+    want[0] = want[1] = true; run(3); ok(world != plain, "on again");
     world.erase(LUCIA); run(3); dress(1, 6), weight_now[1] = 40, muscle[1] = 80; run(4); ok(off_scale(1, 3) == 0, "Lucia gone and back");
     size_t n = said.size(); ok(!warned, "no false conflict warning");
     for (int i = 0; i < 40; ++i) { world[JASON][host::part_named("biceps")->more] = 0.33f; run(1); }

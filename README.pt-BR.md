@@ -16,7 +16,7 @@ A mesma roupa, luz e peso nas duas linhas. O jogo está em cima, o mod embaixo.
 - **O peso também aparece:** os quatro pesos são diferentes em cada nível de força, e um personagem pesado continua forte.
 - O corpo é o mesmo na rua, no guarda-roupa e nas cenas.
 
-O mod só muda a aparência. Força, saúde, treino e o seu save ficam como estão. Ao desligar, os corpos originais voltam na hora.
+O mod só muda a aparência. Força, saúde, treino e o seu save ficam como estão. Ao desligar, para um deles ou para os dois, o corpo original volta na hora.
 
 ## Não use com outros mods de corpo
 
@@ -26,18 +26,18 @@ Use só um mod que mude o corpo do Jason e da Lucia. Modmee Character Editor, He
 
 - GTA VI **1.0.2.1**
 - Um destes carregadores de mods:
-  - [VISE](https://github.com/letilav0/VISE) 1.1.0
+  - [VISE](https://github.com/letilav0/VISE) 1.1.0 ou 1.2.2
   - [Kerosene](https://github.com/ACDevkit/Kerosene) 0.15.0
 
-Testado só no LarpMoreBetter 0.8.1, e esta é a primeira versão: salve o jogo antes de experimentar. Em outra versão do jogo, a versão do VISE fica desligada.
+Testado no LarpMoreBetter 0.8.1 e, com o VISE, no Tequila 1.1.0 (Native). Salve o jogo antes de experimentar. Em outra versão do jogo, a versão do VISE fica desligada.
 
 ## Instalação
 
 Instale só uma das duas versões.
 
-**VISE:** extraia o `PhysiqueLevels-VISE-1.0.0.zip` na pasta onde fica a pasta `plugins` do VISE, para ficar `plugins/PhysiqueLevels.asi`. No LarpMoreBetter 0.8, é a pasta `bin`.
+**VISE:** extraia o `PhysiqueLevels-VISE-1.1.0.zip` na pasta onde fica a pasta `plugins` do VISE, para ficar `plugins/PhysiqueLevels.asi`. No LarpMoreBetter 0.8, é a pasta `bin`.
 
-**Kerosene:** extraia o `PhysiqueLevels.asi` do `PhysiqueLevels-Kerosene-1.0.0.zip` na sua pasta `mods`, ao lado do `Kerosene.asi`.
+**Kerosene:** extraia o `PhysiqueLevels.asi` do `PhysiqueLevels-Kerosene-1.1.0.zip` na sua pasta `mods`, ao lado do `Kerosene.asi`.
 
 Para desinstalar, feche o jogo e apague o `PhysiqueLevels.asi`. No VISE, apague também a pasta `plugins/PhysiqueLevels`, se ela existir.
 
@@ -45,7 +45,7 @@ Para desinstalar, feche o jogo e apague o `PhysiqueLevels.asi`. No VISE, apague 
 
 Não há nada para configurar: depois de instalado, o mod já fica ligado e acompanha o seu treino sozinho.
 
-Para desligar ou ligar, use **Clearer Levels** no menu do VISE, em **Extensions > Physique Levels**, ou no menu do Kerosene, em **Addons > Physique Levels**.
+O Jason e a Lucia têm cada um o seu botão, então dá para usar em só um deles: **Clearer Levels: Jason** e **Clearer Levels: Lucia**, no menu do VISE, em **Extensions > Physique Levels**, ou no menu do Kerosene, em **Addons > Physique Levels**. A escolha fica guardada.
 
 ## Bom saber
 
